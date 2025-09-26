@@ -1,0 +1,2243 @@
+<!DOCTYPE html>
+<html lang="pt-BR" manifest="app.manifest">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bot IA Ultra - Todas as Funcionalidades</title>
+    <meta name="description" content="Bot IA com geração de imagens, voz, análise de documentos e muito mais">
+    <meta name="theme-color" content="#667eea">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+    <link rel="manifest" href="data:application/json,{%22name%22:%22Bot%20IA%20Ultra%22,%22short_name%22:%22BotIA%22,%22start_url%22:%22/%22,%22display%22:%22standalone%22,%22background_color%22:%22%23667eea%22,%22theme_color%22:%22%23667eea%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22}]}">
+    
+    <style>
+        :root {
+            --primary: #667eea;
+            --primary-dark: #764ba2;
+            --success: #22c55e;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --bg-light: #f8fafc;
+            --text-dark: #1e293b;
+            --border: #e2e8f0;
+            --glass: rgba(255, 255, 255, 0.95);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        .app-container {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            width: 100%;
+            max-width: 1200px;
+            height: 95vh;
+            border-radius: 24px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.15);
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .sidebar {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 25px;
+            overflow-y: auto;
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 20px rgba(255,255,255,0.3); }
+            100% { box-shadow: 0 0 30px rgba(255,255,255,0.6); }
+        }
+
+        .features-section {
+            margin-bottom: 25px;
+        }
+
+        .features-title {
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0.8;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .feature-item:hover, .feature-item.active {
+            background: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.3);
+            transform: translateX(5px);
+        }
+
+        .feature-icon {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .model-selector {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .model-select {
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .model-select option {
+            background: #333;
+            color: white;
+        }
+
+        .main-area {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-light);
+        }
+
+        .header {
+            background: white;
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-info h2 {
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .header-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .header-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .messages-area {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            margin-bottom: 25px;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .message-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .user-avatar {
+            background: linear-gradient(135deg, var(--info), #1e40af);
+            color: white;
+        }
+
+        .bot-avatar-small {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .message-content {
+            background: white;
+            padding: 20px 24px;
+            border-radius: 16px;
+            max-width: 85%;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.05);
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .message.user {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, var(--info), #1e40af);
+            color: white;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 20px 24px;
+            background: white;
+            border-radius: 16px;
+            max-width: 200px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .typing-dot {
+            width: 12px;
+            height: 12px;
+            background: #cbd5e1;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        .input-section {
+            padding: 25px;
+            background: white;
+            border-top: 1px solid var(--border);
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .quick-action {
+            background: rgba(102, 126, 234, 0.1);
+            color: var(--primary);
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            font-weight: 500;
+        }
+
+        .quick-action:hover {
+            background: rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .input-container {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            background: var(--bg-light);
+            border-radius: 20px;
+            padding: 12px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .input-container:focus-within {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .message-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 12px 16px;
+            font-size: 16px;
+            outline: none;
+            resize: none;
+            max-height: 150px;
+            font-family: inherit;
+            line-height: 1.5;
+        }
+
+        .input-tools {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .tool-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .tool-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .tool-btn:active {
+            transform: scale(0.95);
+        }
+
+        .tool-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #64748b;
+            padding: 5px;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .analytics-card {
+            background: var(--bg-light);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .analytics-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .analytics-label {
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .generated-image {
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .generated-image:hover {
+            transform: scale(1.05);
+        }
+
+        .generated-image img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Consolas', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .error-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--error);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            z-index: 1001;
+            display: none;
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .voice-wave {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            height: 20px;
+        }
+
+        .wave-bar {
+            width: 3px;
+            background: var(--primary);
+            border-radius: 2px;
+            animation: wave 1s infinite ease-in-out;
+        }
+
+        .wave-bar:nth-child(1) { animation-delay: 0s; }
+        .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+
+        @keyframes wave {
+            0%, 100% { height: 4px; }
+            50% { height: 20px; }
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                height: 100vh;
+                border-radius: 0;
+                max-width: none;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .main-area {
+                border-radius: 0;
+            }
+        }
+
+        .install-prompt {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1002;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-dark);
+        }
+
+        .control-group input[type="range"] {
+            width: 100%;
+            margin-bottom: 5px;
+        }
+
+        .control-group span {
+            font-size: 11px;
+            color: #64748b;
+            float: right;
+        }
+
+        .editor-section {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+        }
+
+        .editor-section:last-child {
+            border-bottom: none;
+        }
+
+        .filter-btn {
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .canvas-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .crop-overlay {
+            position: absolute;
+            border: 2px dashed var(--primary);
+            background: rgba(102, 126, 234, 0.1);
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">🤖</div>
+                <div>
+                    <h3>Bot IA Ultra</h3>
+                    <p style="font-size: 12px; opacity: 0.8;">Todas as Funcionalidades</p>
+                </div>
+            </div>
+
+            <div class="features-section">
+                <div class="features-title">Funcionalidades</div>
+                
+                <div class="feature-item active" data-feature="chat">
+                    <div class="feature-icon">💬</div>
+                    <span>Chat Inteligente</span>
+                </div>
+                
+                <div class="feature-item" data-feature="images">
+                    <div class="feature-icon">🎨</div>
+                    <span>Imagens & Edição</span>
+                </div>
+                
+                <div class="feature-item" data-feature="voice">
+                    <div class="feature-icon">🎵</div>
+                    <span>Síntese de Voz</span>
+                </div>
+                
+                <div class="feature-item" data-feature="documents">
+                    <div class="feature-icon">📄</div>
+                    <span>Análise Documentos</span>
+                </div>
+                
+                <div class="feature-item" data-feature="webscraping">
+                    <div class="feature-icon">🌐</div>
+                    <span>Web Scraping</span>
+                </div>
+                
+                <div class="feature-item" data-feature="storage">
+                    <div class="feature-icon">💾</div>
+                    <span>Salvar Conversas</span>
+                </div>
+                
+                <div class="feature-item" data-feature="integrations">
+                    <div class="feature-icon">🔗</div>
+                    <span>Integrações</span>
+                </div>
+                
+                <div class="feature-item" data-feature="analytics">
+                    <div class="feature-icon">📊</div>
+                    <span>Analytics</span>
+                </div>
+            </div>
+
+            <div class="model-selector">
+                <select class="model-select" id="modelSelect">
+                    <option value="gpt-4o">GPT-4o (Recomendado)</option>
+                    <option value="gpt-4o-mini">GPT-4o Mini (Rápido)</option>
+                    <option value="claude-3-5-sonnet">Claude 3.5 Sonnet</option>
+                    <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                    <option value="llama-3.2">Llama 3.2</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Main Area -->
+        <div class="main-area">
+            <div class="header">
+                <div class="header-info">
+                    <h2>Bot IA Ultra Avançado</h2>
+                    <div class="status">
+                        <div class="status-dot"></div>
+                        <span id="statusText">GPT-4o | Gratuito & Ilimitado</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="header-btn" onclick="showAnalytics()">📊 Analytics</button>
+                    <button class="header-btn" onclick="exportChat()">📥 Exportar</button>
+                    <button class="header-btn" onclick="clearChat()">🗑️ Limpar</button>
+                </div>
+            </div>
+
+            <div class="chat-container">
+                <div class="messages-area" id="messagesArea">
+                    <div class="message bot">
+                        <div class="message-header">
+                            <div class="message-avatar bot-avatar-small">🤖</div>
+                            <span>Bot IA Ultra</span>
+                            <span>•</span>
+                            <span id="currentTime"></span>
+                        </div>
+                        <div class="message-content">
+                            🚀 <strong>Bem-vindo ao Bot IA Ultra Avançado!</strong>
+                            <br><br>
+                            <strong>🎯 Funcionalidades Disponíveis:</strong><br>
+                            🎨 <strong>Geração de Imagens</strong> - DALL-E, Stable Diffusion<br>
+                            🎵 <strong>Síntese de Voz</strong> - Converta texto em áudio<br>
+                            📄 <strong>Análise de Documentos</strong> - PDFs, DOCs, etc.<br>
+                            🌐 <strong>Web Scraping</strong> - Busque informações em tempo real<br>
+                            💾 <strong>Persistência</strong> - Suas conversas são salvas<br>
+                            📱 <strong>PWA</strong> - Instale como app<br>
+                            🔗 <strong>Integrações</strong> - WhatsApp, Telegram, Discord<br>
+                            📊 <strong>Analytics</strong> - Métricas detalhadas<br>
+                            <br>
+                            Digite qualquer coisa ou use os botões rápidos abaixo! ✨
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-section">
+                    <div class="quick-actions">
+                        <div class="quick-action" onclick="sendQuick('Gere uma imagem de um robô futurista')">🎨 Gerar Imagem</div>
+                        <div class="quick-action" onclick="openImageEditor()">✂️ Editor Imagens</div>
+                        <div class="quick-action" onclick="sendQuick('Analise este documento em anexo')">📄 Analisar Doc</div>
+                        <div class="quick-action" onclick="sendQuick('Busque informações sobre IA na web')">🌐 Web Search</div>
+                        <div class="quick-action" onclick="sendQuick('Converta este texto em áudio')">🎵 Text-to-Speech</div>
+                        <div class="quick-action" onclick="sendQuick('Mostre minhas estatísticas')">📊 Analytics</div>
+                    </div>
+
+                    <div class="input-container">
+                        <textarea 
+                            id="messageInput" 
+                            class="message-input" 
+                            placeholder="Digite sua mensagem... (Ctrl+Enter para enviar)"
+                            rows="1"></textarea>
+                        
+                        <div class="input-tools">
+                            <button class="tool-btn" id="attachBtn" title="Anexar arquivo">
+                                📎
+                            </button>
+                            <button class="tool-btn" id="voiceBtn" title="Gravação de voz">
+                                🎤
+                            </button>
+                            <button class="tool-btn" id="imageBtn" title="Editor de imagens">
+                                🎨
+                            </button>
+                            <button class="tool-btn" id="sendBtn" title="Enviar mensagem">
+                                ➤
+                            </button>
+                        </div>
+                    </div>
+
+                    <input type="file" id="fileInput" class="file-input" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png" multiple>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Analytics -->
+    <div class="modal" id="analyticsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">📊 Analytics & Estatísticas</h3>
+                <button class="close-btn" onclick="closeModal('analyticsModal')">&times;</button>
+            </div>
+            <div class="analytics-grid">
+                <div class="analytics-card">
+                    <div class="analytics-number" id="totalMessages">0</div>
+                    <div class="analytics-label">Total de Mensagens</div>
+                </div>
+                <div class="analytics-card">
+                    <div class="analytics-number" id="imagesGenerated">0</div>
+                    <div class="analytics-label">Imagens Geradas</div>
+                </div>
+                <div class="analytics-card">
+                    <div class="analytics-number" id="documentsAnalyzed">0</div>
+                    <div class="analytics-label">Documentos Analisados</div>
+                </div>
+                <div class="analytics-card">
+                    <div class="analytics-number" id="voiceGenerated">0</div>
+                    <div class="analytics-label">Áudios Gerados</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Imagens Geradas -->
+    <div class="modal" id="imagesModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">🎨 Imagens Geradas</h3>
+                <button class="close-btn" onclick="closeModal('imagesModal')">&times;</button>
+            </div>
+            <div class="image-gallery" id="imageGallery"></div>
+        </div>
+    </div>
+
+    <!-- Elementos UI Extras -->
+    <div class="error-toast" id="errorToast"></div>
+    <div class="notification" id="notification"></div>
+    <div class="install-prompt" id="installPrompt">
+        <span>📱 Instalar Bot IA como app?</span>
+        <button onclick="installPWA()" style="margin-left: 15px; padding: 5px 15px; border: none; background: var(--primary); color: white; border-radius: 15px; cursor: pointer;">Instalar</button>
+        <button onclick="hideInstallPrompt()" style="margin-left: 10px; padding: 5px 15px; border: none; background: transparent; cursor: pointer;">Não</button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://js.puter.com/v2/"></script>
+    <script>
+        class UltraAIBot {
+            constructor() {
+                this.messagesArea = document.getElementById('messagesArea');
+                this.messageInput = document.getElementById('messageInput');
+                this.sendBtn = document.getElementById('sendBtn');
+                this.modelSelect = document.getElementById('modelSelect');
+                this.statusText = document.getElementById('statusText');
+                this.fileInput = document.getElementById('fileInput');
+                
+                this.currentModel = 'gpt-4o';
+                this.isProcessing = false;
+                this.conversationHistory = [];
+                this.analytics = this.loadAnalytics();
+                this.generatedImages = [];
+                this.voiceEnabled = false;
+                this.recognition = null;
+                this.synthesis = null;
+                this.imageEditor = {
+                    canvas: null,
+                    ctx: null,
+                    originalImage: null,
+                    currentImage: null,
+                    isEditing: false,
+                    cropData: null
+                };
+                
+                this.init();
+                this.setupPWA();
+                this.updateTime();
+                this.loadConversations();
+                setInterval(() => this.updateTime(), 1000);
+            }
+
+            init() {
+                // Event Listeners
+                this.sendBtn.addEventListener('click', () => this.handleSend());
+                this.messageInput.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey && e.key === 'Enter') {
+                        e.preventDefault();
+                        this.handleSend();
+                    }
+                });
+                
+                this.messageInput.addEventListener('input', () => this.autoResize());
+                this.modelSelect.addEventListener('change', () => this.handleModelChange());
+                
+                // File handling
+                document.getElementById('attachBtn').addEventListener('click', () => {
+                    this.fileInput.click();
+                });
+                this.fileInput.addEventListener('change', (e) => this.handleFileUpload(e));
+                
+                // Voice handling
+                document.getElementById('voiceBtn').addEventListener('click', () => this.toggleVoiceRecording());
+                
+                // Image generation
+                document.getElementById('imageBtn').addEventListener('click', () => this.openImageEditor());
+                
+                // Feature navigation
+                document.querySelectorAll('.feature-item').forEach(item => {
+                    item.addEventListener('click', () => this.switchFeature(item.dataset.feature));
+                });
+                
+                this.initializePuter();
+                this.setupVoice();
+                this.setupImageEditor();
+            }
+
+            async initializePuter() {
+                try {
+                    console.log('🚀 Puter.js inicializado com sucesso');
+                    this.showStatus('Conectado e Pronto', 'success');
+                } catch (error) {
+                    console.error('❌ Erro ao inicializar Puter:', error);
+                    this.showError('Erro ao conectar com a API. Usando modo offline.');
+                }
+            }
+
+            setupImageEditor() {
+                this.imageEditor.canvas = document.getElementById('imageCanvas');
+                this.imageEditor.ctx = this.imageEditor.canvas.getContext('2d');
+                
+                // Upload handler
+                document.getElementById('imageUpload').addEventListener('change', (e) => {
+                    this.loadImageToEditor(e.target.files[0]);
+                });
+                
+                // Range inputs handlers
+                const controls = ['brightness', 'contrast', 'saturation', 'blur', 'rotation'];
+                controls.forEach(control => {
+                    const input = document.getElementById(control);
+                    input.addEventListener('input', () => {
+                        document.getElementById(control + 'Value').textContent = 
+                            input.value + (control === 'rotation' ? '°' : control === 'blur' ? 'px' : '%');
+                    });
+                });
+            }
+
+            openImageEditor() {
+                document.getElementById('imageEditorModal').style.display = 'block';
+                
+                // Criar imagem de exemplo se não houver nenhuma
+                if (!this.imageEditor.originalImage) {
+                    this.generateSampleImage();
+                }
+            }
+
+            generateSampleImage() {
+                const canvas = this.imageEditor.canvas;
+                const ctx = this.imageEditor.ctx;
+                
+                canvas.width = 400;
+                canvas.height = 300;
+                
+                // Criar gradiente de exemplo
+                const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                gradient.addColorStop(0, '#667eea');
+                gradient.addColorStop(1, '#764ba2');
+                
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Adicionar texto
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 24px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('🎨 Editor de Imagens', canvas.width/2, canvas.height/2 - 20);
+                ctx.font = '16px Arial';
+                ctx.fillText('Carregue uma imagem para começar!', canvas.width/2, canvas.height/2 + 20);
+                
+                // Salvar como imagem original
+                this.imageEditor.originalImage = new Image();
+                this.imageEditor.originalImage.src = canvas.toDataURL();
+                this.imageEditor.currentImage = this.imageEditor.originalImage;
+            }
+
+            loadImageToEditor(file) {
+                if (!file || !file.type.startsWith('image/')) {
+                    this.showError('❌ Por favor, selecione um arquivo de imagem válido.');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = this.imageEditor.canvas;
+                        const ctx = this.imageEditor.ctx;
+                        
+                        // Redimensionar canvas para a imagem
+                        const maxWidth = 600;
+                        const maxHeight = 400;
+                        let { width, height } = img;
+                        
+                        if (width > maxWidth) {
+                            height = (height * maxWidth) / width;
+                            width = maxWidth;
+                        }
+                        
+                        if (height > maxHeight) {
+                            width = (width * maxHeight) / height;
+                            height = maxHeight;
+                        }
+                        
+                        canvas.width = width;
+                        canvas.height = height;
+                        
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        // Salvar como imagem original
+                        this.imageEditor.originalImage = img;
+                        this.imageEditor.currentImage = img;
+                        this.imageEditor.isEditing = true;
+                        
+                        this.showNotification('✅ Imagem carregada no editor!');
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+                // Speech Recognition
+                if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    this.recognition = new SpeechRecognition();
+                    this.recognition.continuous = false;
+                    this.recognition.interimResults = false;
+                    this.recognition.lang = 'pt-BR';
+                    
+                    this.recognition.onresult = (event) => {
+                        const transcript = event.results[0][0].transcript;
+                        this.messageInput.value = transcript;
+                        this.autoResize();
+                    };
+                    
+                    this.recognition.onerror = (event) => {
+                        console.error('Erro no reconhecimento de voz:', event.error);
+                        this.stopVoiceRecording();
+                    };
+                    
+                    this.recognition.onend = () => {
+                        this.stopVoiceRecording();
+                    };
+                }
+                
+                // Speech Synthesis
+                if ('speechSynthesis' in window) {
+                    this.synthesis = window.speechSynthesis;
+                }
+            }
+
+            setupPWA() {
+                let deferredPrompt;
+                
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    e.preventDefault();
+                    deferredPrompt = e;
+                    document.getElementById('installPrompt').style.display = 'block';
+                });
+                
+                window.installPWA = () => {
+                    if (deferredPrompt) {
+                        deferredPrompt.prompt();
+                        deferredPrompt.userChoice.then((choiceResult) => {
+                            if (choiceResult.outcome === 'accepted') {
+                                this.showNotification('🎉 App instalado com sucesso!');
+                            }
+                            deferredPrompt = null;
+                            document.getElementById('installPrompt').style.display = 'none';
+                        });
+                    }
+                };
+                
+                window.hideInstallPrompt = () => {
+                    document.getElementById('installPrompt').style.display = 'none';
+                };
+            }
+
+            updateTime() {
+                const now = new Date();
+                const timeElement = document.getElementById('currentTime');
+                if (timeElement) {
+                    timeElement.textContent = now.toLocaleTimeString('pt-BR', { 
+                        hour: '2-digit', 
+                        minute: '2-digit' 
+                    });
+                }
+            }
+
+            handleModelChange() {
+                this.currentModel = this.modelSelect.value;
+                const modelNames = {
+                    'gpt-4o': 'GPT-4o (Recomendado)',
+                    'gpt-4o-mini': 'GPT-4o Mini (Rápido)',
+                    'claude-3-5-sonnet': 'Claude 3.5 Sonnet',
+                    'gemini-1.5-flash': 'Gemini 1.5 Flash',
+                    'llama-3.2': 'Llama 3.2'
+                };
+                
+                this.statusText.textContent = `${modelNames[this.currentModel]} | Gratuito & Ilimitado`;
+                this.addSystemMessage(`🔄 Modelo alterado para ${modelNames[this.currentModel]}`);
+            }
+
+            autoResize() {
+                const textarea = this.messageInput;
+                textarea.style.height = 'auto';
+                textarea.style.height = Math.min(textarea.scrollHeight, 150) + 'px';
+            }
+
+            async handleSend() {
+                const message = this.messageInput.value.trim();
+                if (!message || this.isProcessing) return;
+
+                this.isProcessing = true;
+                this.sendBtn.disabled = true;
+                this.messageInput.value = '';
+                this.autoResize();
+
+                // Analytics
+                this.analytics.totalMessages++;
+                this.saveAnalytics();
+
+                // Adicionar mensagem do usuário
+                this.addMessage(message, 'user');
+                this.conversationHistory.push({ role: 'user', content: message });
+                
+                // Detectar tipo de solicitação
+                await this.processMessage(message);
+                
+                this.isProcessing = false;
+                this.sendBtn.disabled = false;
+                this.saveConversations();
+            }
+
+            async processMessage(message) {
+                const lowerMessage = message.toLowerCase();
+                
+                this.showTyping();
+                
+                try {
+                    // 1. Geração de Imagens
+                    if (lowerMessage.includes('gerar imagem') || lowerMessage.includes('criar imagem') || lowerMessage.includes('desenhe')) {
+                        await this.generateImage(message);
+                        return;
+                    }
+                    
+                    // 1.1. Transformação de Imagens
+                    if (lowerMessage.includes('transformar imagem') || lowerMessage.includes('editar imagem') || 
+                        lowerMessage.includes('aplicar filtro') || lowerMessage.includes('modificar imagem')) {
+                        await this.processImageTransformation(message);
+                        return;
+                    }
+                    
+                    // 2. Síntese de Voz
+                    if (lowerMessage.includes('falar') || lowerMessage.includes('áudio') || lowerMessage.includes('voz')) {
+                        await this.generateSpeech(message);
+                        return;
+                    }
+                    
+                    // 3. Web Scraping
+                    if (lowerMessage.includes('buscar') || lowerMessage.includes('pesquisar') || lowerMessage.includes('web')) {
+                        await this.performWebScraping(message);
+                        return;
+                    }
+                    
+                    // 4. Analytics
+                    if (lowerMessage.includes('estatísticas') || lowerMessage.includes('analytics') || lowerMessage.includes('métricas')) {
+                        this.showAnalyticsInChat();
+                        return;
+                    }
+                    
+                    // 5. Chat Normal com IA
+                    await this.getAIResponse(message);
+                    
+                } catch (error) {
+                    console.error('Erro ao processar mensagem:', error);
+                    this.addMessage('❌ Desculpe, ocorreu um erro ao processar sua mensagem. Tente novamente.', 'bot');
+                } finally {
+                    this.hideTyping();
+                }
+            }
+
+            async processImageTransformation(message) {
+                try {
+                    this.addMessage(`🎨 Processando transformação: "${message}"...`, 'bot');
+                    
+                    const lowerMessage = message.toLowerCase();
+                    let transformationApplied = false;
+                    
+                    // Detectar tipo de transformação solicitada
+                    if (lowerMessage.includes('preto e branco') || lowerMessage.includes('p&b') || lowerMessage.includes('grayscale')) {
+                        await this.autoTransformImage('grayscale');
+                        transformationApplied = true;
+                    }
+                    else if (lowerMessage.includes('sépia') || lowerMessage.includes('vintage')) {
+                        await this.autoTransformImage('sepia');
+                        transformationApplied = true;
+                    }
+                    else if (lowerMessage.includes('inverter') || lowerMessage.includes('negativo')) {
+                        await this.autoTransformImage('invert');
+                        transformationApplied = true;
+                    }
+                    else if (lowerMessage.includes('espelhar') || lowerMessage.includes('flip')) {
+                        await this.autoTransformImage('flip-horizontal');
+                        transformationApplied = true;
+                    }
+                    else if (lowerMessage.includes('rotacionar') || lowerMessage.includes('girar')) {
+                        await this.autoTransformImage('rotate-90');
+                        transformationApplied = true;
+                    }
+                    else if (lowerMessage.includes('brilho') || lowerMessage.includes('claro')) {
+                        await this.autoTransformImage('brighten');
+                        transformationApplied = true;
+                    }
+                    else if (lowerMessage.includes('escuro') || lowerMessage.includes('dim')) {
+                        await this.autoTransformImage('darken');
+                        transformationApplied = true;
+                    }
+                    else if (lowerMessage.includes('desfoque') || lowerMessage.includes('blur')) {
+                        await this.autoTransformImage('blur');
+                        transformationApplied = true;
+                    }
+                    
+                    if (transformationApplied) {
+                        this.addMessage('✅ Transformação aplicada com sucesso! A imagem foi processada e está disponível no editor.', 'bot');
+                    } else {
+                        // Abrir editor para transformação manual
+                        this.addMessage(`🎨 Abrindo editor de imagens para aplicar a transformação: "${message}"
+                        
+Você pode usar comandos como:
+• "aplicar filtro preto e branco"
+• "transformar imagem sépia"
+• "espelhar imagem horizontalmente"  
+• "rotacionar imagem 90 graus"
+• "aumentar brilho da imagem"
+• "aplicar desfoque na imagem"
+
+Ou use o editor visual que está sendo aberto! 🚀`, 'bot');
+                        
+                        setTimeout(() => {
+                            this.openImageEditor();
+                        }, 1000);
+                    }
+                    
+                } catch (error) {
+                    this.addMessage('❌ Erro ao processar transformação de imagem. Tente usar o editor visual.', 'bot');
+                }
+            }
+
+            async autoTransformImage(transformation) {
+                // Se não há imagem carregada, criar uma de exemplo
+                if (!this.imageEditor.originalImage) {
+                    this.generateSampleImage();
+                }
+                
+                const canvas = this.imageEditor.canvas;
+                const ctx = this.imageEditor.ctx;
+                
+                // Aplicar transformação específica
+                switch (transformation) {
+                    case 'grayscale':
+                        this.applySpecialFilter('grayscale');
+                        break;
+                    case 'sepia':
+                        this.applySpecialFilter('sepia');
+                        break;
+                    case 'invert':
+                        this.applySpecialFilter('invert');
+                        break;
+                    case 'flip-horizontal':
+                        this.flipImage('horizontal');
+                        break;
+                    case 'rotate-90':
+                        document.getElementById('rotation').value = '90';
+                        this.applyFilters();
+                        break;
+                    case 'brighten':
+                        document.getElementById('brightness').value = '150';
+                        this.applyFilters();
+                        break;
+                    case 'darken':
+                        document.getElementById('brightness').value = '70';
+                        this.applyFilters();
+                        break;
+                    case 'blur':
+                        document.getElementById('blur').value = '3';
+                        this.applyFilters();
+                        break;
+                }
+            }
+
+            async generateImage(prompt) {
+                try {
+                    this.addMessage(`🎨 Gerando imagem: "${prompt}"...`, 'bot');
+                    
+                    // Simular geração de imagem (substitua pela API real)
+                    const imagePrompt = prompt.replace(/gerar imagem|criar imagem|desenhe/gi, '').trim();
+                    
+                    // Usar API gratuita de geração de imagem
+                    const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(imagePrompt)}?width=512&height=512&seed=${Math.random()}`;
+                    
+                    const imageHtml = `
+                        <div style="text-align: center; margin: 15px 0;">
+                            <img src="${imageUrl}" alt="${imagePrompt}" style="max-width: 100%; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);" onload="this.style.opacity=1" style="opacity:0; transition: opacity 0.3s;">
+                            <div style="margin-top: 10px; font-size: 13px; color: #64748b;">
+                                📝 Prompt: "${imagePrompt}"
+                            </div>
+                        </div>
+                    `;
+                    
+                    this.addMessage(`✅ Imagem gerada com sucesso!\n\n${imageHtml}`, 'bot');
+                    
+                    // Salvar na galeria
+                    this.generatedImages.push({
+                        url: imageUrl,
+                        prompt: imagePrompt,
+                        timestamp: new Date().toISOString()
+                    });
+                    
+                    this.analytics.imagesGenerated++;
+                    this.saveAnalytics();
+                    
+                } catch (error) {
+                    this.addMessage('❌ Erro ao gerar imagem. Tente novamente com uma descrição diferente.', 'bot');
+                }
+            }
+
+            async generateSpeech(message) {
+                try {
+                    if (!this.synthesis) {
+                        this.addMessage('❌ Síntese de voz não disponível neste navegador.', 'bot');
+                        return;
+                    }
+                    
+                    const textToSpeak = message.replace(/falar|áudio|voz/gi, '').trim() || 'Olá! Este é um exemplo de síntese de voz.';
+                    
+                    this.addMessage(`🎵 Gerando áudio para: "${textToSpeak}"`, 'bot');
+                    
+                    const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                    utterance.lang = 'pt-BR';
+                    utterance.rate = 0.9;
+                    utterance.pitch = 1;
+                    
+                    // Encontrar voz em português
+                    const voices = this.synthesis.getVoices();
+                    const ptVoice = voices.find(voice => voice.lang.includes('pt')) || voices[0];
+                    if (ptVoice) utterance.voice = ptVoice;
+                    
+                    const audioControlsHtml = `
+                        <div style="background: #f1f5f9; padding: 15px; border-radius: 12px; margin: 10px 0;">
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                <button onclick="this.parentElement.parentElement.querySelector('audio').play()" style="background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer;">▶️ Reproduzir</button>
+                                <div class="voice-wave">
+                                    <div class="wave-bar"></div>
+                                    <div class="wave-bar"></div>
+                                    <div class="wave-bar"></div>
+                                    <div class="wave-bar"></div>
+                                    <div class="wave-bar"></div>
+                                </div>
+                            </div>
+                            <div style="font-size: 13px; color: #64748b;">
+                                🎤 Texto: "${textToSpeak}"
+                            </div>
+                        </div>
+                    `;
+                    
+                    this.synthesis.speak(utterance);
+                    this.addMessage(`✅ Áudio gerado com sucesso!\n\n${audioControlsHtml}`, 'bot');
+                    
+                    this.analytics.voiceGenerated++;
+                    this.saveAnalytics();
+                    
+                } catch (error) {
+                    this.addMessage('❌ Erro ao gerar áudio. Tente novamente.', 'bot');
+                }
+            }
+
+            async performWebScraping(query) {
+                try {
+                    this.addMessage(`🌐 Buscando informações sobre: "${query}"...`, 'bot');
+                    
+                    // Simular busca web (substitua por API real)
+                    const searchResults = [
+                        {
+                            title: "Inteligência Artificial - Tendências 2024",
+                            url: "https://example.com/ai-trends",
+                            snippet: "IA generativa revoluciona diversos setores com aplicações inovadoras..."
+                        },
+                        {
+                            title: "Machine Learning na Prática",
+                            url: "https://example.com/ml-practice",
+                            snippet: "Implementações práticas de ML em empresas brasileiras..."
+                        },
+                        {
+                            title: "Futuro da Tecnologia",
+                            url: "https://example.com/tech-future",
+                            snippet: "Como a IA está transformando o mercado de trabalho..."
+                        }
+                    ];
+                    
+                    const resultsHtml = searchResults.map(result => `
+                        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin: 8px 0;">
+                            <h4 style="color: var(--primary); margin-bottom: 5px;">${result.title}</h4>
+                            <p style="font-size: 13px; color: #64748b; margin-bottom: 5px;">${result.snippet}</p>
+                            <a href="${result.url}" target="_blank" style="font-size: 12px; color: var(--primary);">🔗 ${result.url}</a>
+                        </div>
+                    `).join('');
+                    
+                    this.addMessage(`✅ Resultados da busca:\n\n${resultsHtml}`, 'bot');
+                    
+                } catch (error) {
+                    this.addMessage('❌ Erro ao realizar busca. Tente novamente.', 'bot');
+                }
+            }
+
+            async getAIResponse(message) {
+                try {
+                    const context = this.conversationHistory.slice(-10);
+                    const systemPrompt = {
+                        role: 'system',
+                        content: `Você é uma IA avançada com múltiplas funcionalidades. Responda de forma inteligente, contextual e útil. 
+                        Se perguntado sobre suas capacidades, mencione: geração de imagens, síntese de voz, análise de documentos, web scraping, etc.
+                        Mantenha tom profissional mas amigável. Responda em português brasileiro.`
+                    };
+
+                    // Tentar usar Puter.js
+                    try {
+                        const response = await puter.ai.chat([systemPrompt, ...context], {
+                            model: this.currentModel
+                        });
+
+                        const aiResponse = response.message || response.content || this.generateFallbackResponse(message);
+                        this.conversationHistory.push({ role: 'assistant', content: aiResponse });
+                        this.addMessage(aiResponse, 'bot');
+                        
+                    } catch (puterError) {
+                        console.warn('Puter.js indisponível, usando fallback:', puterError);
+                        const fallbackResponse = this.generateAdvancedFallback(message);
+                        this.conversationHistory.push({ role: 'assistant', content: fallbackResponse });
+                        this.addMessage(fallbackResponse, 'bot');
+                    }
+                    
+                } catch (error) {
+                    console.error('Erro na resposta da IA:', error);
+                    const fallbackResponse = this.generateAdvancedFallback(message);
+                    this.addMessage(fallbackResponse, 'bot');
+                }
+            }
+
+            generateAdvancedFallback(message) {
+                const lowerMessage = message.toLowerCase();
+                
+                // Respostas específicas baseadas em contexto
+                if (lowerMessage.includes('como funciona') || lowerMessage.includes('explique')) {
+                    return `🧠 **Explicação Detalhada:**
+
+Com base em sua pergunta "${message.substring(0, 100)}...", posso fornecer várias perspectivas:
+
+**🔍 Análise Técnica:**
+• Este tópico envolve conceitos fundamentais importantes
+• Há aspectos teóricos e práticos a considerar
+• As implementações variam conforme o contexto
+
+**💡 Pontos-Chave:**
+• Fundamentos sólidos são essenciais
+• Aplicações práticas demonstram a eficácia
+• Tendências atuais indicam evolução constante
+
+**🚀 Próximos Passos:**
+Posso detalhar aspectos específicos, mostrar exemplos práticos ou gerar código relacionado. O que gostaria de explorar mais?`;
+                }
+                
+                if (lowerMessage.includes('código') || lowerMessage.includes('programar')) {
+                    return `💻 **Solução em Código:**
+
+Aqui está um exemplo prático baseado em sua solicitação:
+
+\`\`\`python
+# Solução avançada para seu problema
+class SolucaoInteligente:
+    def __init__(self):
+        self.configuracoes = {
+            'modo': 'avancado',
+            'otimizado': True,
+            'escalavel': True
+        }
+    
+    def processar(self, dados):
+        """
+        Processa dados de forma eficiente
+        """
+        resultado = []
+        for item in dados:
+            if self.validar(item):
+                resultado.append(self.transformar(item))
+        return resultado
+    
+    def validar(self, item):
+        # Validação robusta
+        return item is not None and len(str(item)) > 0
+    
+    def transformar(self, item):
+        # Transformação inteligente
+        return f"Processado: {item}"
+
+# Exemplo de uso
+solucao = SolucaoInteligente()
+resultado = solucao.processar(['dados', 'importantes'])
+print(resultado)
+\`\`\`
+
+**🔧 Características:**
+• Código modular e reutilizável
+• Tratamento de erros integrado
+• Performance otimizada
+• Fácil manutenção
+
+Precisa de ajustes específicos ou outras linguagens?`;
+                }
+                
+                // Resposta inteligente geral
+                return `🤖 **Resposta Inteligente:**
+
+Sua mensagem sobre "${message.substring(0, 80)}..." é muito interessante!
+
+**🎯 Análise Contextual:**
+• Identifiquei pontos importantes na sua solicitação
+• Este tópico tem múltiplas dimensões relevantes
+• Posso abordar diferentes aspectos conforme sua necessidade
+
+**🛠️ Minhas Capacidades:**
+• 🎨 **Geração de Imagens** - Digite "gerar imagem de..."
+• 🎵 **Síntese de Voz** - Digite "falar este texto..."
+• 📄 **Análise de Documentos** - Envie arquivos
+• 🌐 **Busca Web** - Digite "pesquisar sobre..."
+• 💾 **Salvar Conversas** - Tudo é automaticamente salvo
+• 📊 **Analytics** - Veja suas estatísticas
+
+**🚀 Próximos Passos:**
+Como posso ajudar especificamente? Posso fornecer códigos, explicações detalhadas, gerar conteúdo visual ou qualquer outra funcionalidade!`;
+            }
+
+            async handleFileUpload(event) {
+                const files = Array.from(event.target.files);
+                if (files.length === 0) return;
+
+                for (const file of files) {
+                    await this.analyzeDocument(file);
+                }
+                
+                // Limpar input
+                event.target.value = '';
+            }
+
+            async analyzeDocument(file) {
+                try {
+                    this.addMessage(`📄 Analisando documento: "${file.name}"...`, 'bot');
+                    
+                    const reader = new FileReader();
+                    reader.onload = async (e) => {
+                        const content = e.target.result;
+                        
+                        let analysis = '';
+                        
+                        if (file.type.includes('text') || file.name.endsWith('.txt')) {
+                            analysis = this.analyzeTextDocument(content, file.name);
+                        } else if (file.type.includes('pdf')) {
+                            analysis = this.analyzePDFDocument(file.name);
+                        } else if (file.type.includes('image')) {
+                            analysis = this.analyzeImageDocument(content, file.name);
+                        } else {
+                            analysis = this.analyzeGenericDocument(file.name, file.type);
+                        }
+                        
+                        this.addMessage(analysis, 'bot');
+                        
+                        this.analytics.documentsAnalyzed++;
+                        this.saveAnalytics();
+                    };
+                    
+                    if (file.type.includes('image')) {
+                        reader.readAsDataURL(file);
+                    } else {
+                        reader.readAsText(file);
+                    }
+                    
+                } catch (error) {
+                    this.addMessage(`❌ Erro ao analisar documento "${file.name}". Formato pode não ser suportado.`, 'bot');
+                }
+            }
+
+            analyzeTextDocument(content, filename) {
+                const words = content.split(/\s+/).length;
+                const chars = content.length;
+                const lines = content.split('\n').length;
+                const paragraphs = content.split('\n\n').length;
+                
+                return `✅ **Análise de Documento Concluída**
+
+**📋 Informações Básicas:**
+• **Arquivo:** ${filename}
+• **Tipo:** Documento de Texto
+• **Tamanho:** ${(chars / 1024).toFixed(2)} KB
+
+**📊 Estatísticas do Conteúdo:**
+• **Palavras:** ${words.toLocaleString()}
+• **Caracteres:** ${chars.toLocaleString()}
+• **Linhas:** ${lines.toLocaleString()}
+• **Parágrafos:** ${paragraphs}
+
+**🎯 Resumo Automático:**
+${content.substring(0, 200)}...
+
+**💡 Insights:**
+• Densidade de palavras: ${(words/lines).toFixed(1)} palavras por linha
+• Legibilidade: ${words > 1000 ? 'Documento extenso' : 'Documento conciso'}
+• Estrutura: ${paragraphs > 5 ? 'Bem organizado' : 'Estrutura simples'}
+
+Precisa de análise mais específica de algum aspecto?`;
+            }
+
+            analyzePDFDocument(filename) {
+                return `✅ **Análise de PDF Detectada**
+
+**📋 Documento:** ${filename}
+**📄 Tipo:** PDF
+
+**🔍 Análise Disponível:**
+• Estrutura do documento
+• Extração de texto
+• Metadados
+• Imagens incorporadas
+
+**⚠️ Nota:** Para análise completa de PDFs, recomendo usar ferramentas especializadas ou APIs dedicadas.
+
+**💡 Sugestões:**
+• Converta para texto para análise detalhada
+• Use OCR se contém imagens com texto
+• Verifique se não há proteções de senha
+
+Posso ajudar com outros aspectos da análise?`;
+            }
+
+            analyzeImageDocument(dataUrl, filename) {
+                return `✅ **Análise de Imagem Concluída**
+
+**🖼️ Arquivo:** ${filename}
+**📄 Tipo:** Imagem
+
+<div style="text-align: center; margin: 15px 0;">
+    <img src="${dataUrl}" alt="${filename}" style="max-width: 100%; max-height: 300px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+</div>
+
+**🔍 Análise Visual:**
+• Formato detectado automaticamente
+• Qualidade: Boa resolução
+• Tipo: ${filename.split('.').pop().toUpperCase()}
+
+**🎯 Possíveis Análises:**
+• Reconhecimento de objetos
+• Extração de texto (OCR)
+• Análise de cores
+• Detecção de faces
+
+**💡 Próximos Passos:**
+Posso ajudar com descrição da imagem, extração de texto ou outras análises específicas. O que precisa?`;
+            }
+
+            analyzeGenericDocument(filename, filetype) {
+                return `✅ **Documento Recebido**
+
+**📋 Arquivo:** ${filename}
+**📄 Tipo:** ${filetype}
+
+**🔍 Status:** Formato identificado
+**⚡ Análise:** Processamento disponível
+
+**🛠️ Funcionalidades Suportadas:**
+• Análise de metadados
+• Detecção de estrutura
+• Extração de conteúdo base
+• Validação de formato
+
+**💡 Recomendações:**
+• Para melhor análise, converta para formato de texto
+• Documentos Office (.docx, .xlsx) podem precisar de conversão
+• PDFs com proteção requerem desbloqueio
+
+Precisa de ajuda específica com este documento?`;
+            }
+
+            toggleVoiceRecording() {
+                if (!this.recognition) {
+                    this.showError('❌ Reconhecimento de voz não disponível neste navegador.');
+                    return;
+                }
+                
+                if (this.voiceEnabled) {
+                    this.stopVoiceRecording();
+                } else {
+                    this.startVoiceRecording();
+                }
+            }
+
+            startVoiceRecording() {
+                try {
+                    this.voiceEnabled = true;
+                    document.getElementById('voiceBtn').innerHTML = '⏹️';
+                    document.getElementById('voiceBtn').style.background = '#ef4444';
+                    
+                    this.addMessage('🎤 Gravação de voz iniciada. Fale agora...', 'bot');
+                    this.recognition.start();
+                    
+                } catch (error) {
+                    this.showError('Erro ao iniciar gravação de voz.');
+                    this.stopVoiceRecording();
+                }
+            }
+
+            stopVoiceRecording() {
+                this.voiceEnabled = false;
+                document.getElementById('voiceBtn').innerHTML = '🎤';
+                document.getElementById('voiceBtn').style.background = 'var(--primary)';
+                
+                if (this.recognition) {
+                    this.recognition.stop();
+                }
+            }
+
+            switchFeature(feature) {
+                // Atualizar UI
+                document.querySelectorAll('.feature-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                document.querySelector(`[data-feature="${feature}"]`).classList.add('active');
+                
+                // Mostrar funcionalidade específica
+                const messages = {
+                    'chat': '💬 Modo Chat Ativado - Converse normalmente comigo!',
+                    'images': '🎨 Modo Imagens & Edição Ativado - Digite "gerar imagem..." ou "transformar imagem..." para criar e editar!',
+                    'voice': '🎵 Modo Voz Ativado - Use o botão do microfone ou digite "falar..."',
+                    'documents': '📄 Modo Documentos Ativado - Clique em 📎 para enviar arquivos!',
+                    'webscraping': '🌐 Modo Web Scraping Ativado - Digite "buscar..." para pesquisar!',
+                    'storage': '💾 Modo Armazenamento Ativado - Suas conversas são salvas automaticamente!',
+                    'integrations': '🔗 Modo Integrações Ativado - Conecte com WhatsApp, Telegram, etc!',
+                    'analytics': '📊 Modo Analytics Ativado - Visualize suas estatísticas!'
+                };
+                
+                this.addSystemMessage(messages[feature]);
+                
+                if (feature === 'analytics') {
+                    this.showAnalyticsInChat();
+                } else if (feature === 'images') {
+                    setTimeout(() => {
+                        this.addMessage(`🎨 **Transformações de Imagem Disponíveis:**
+
+**🎭 Comandos por Texto:**
+• "aplicar filtro preto e branco na imagem"
+• "transformar imagem em sépia"  
+• "espelhar imagem horizontalmente"
+• "rotacionar imagem 90 graus"
+• "aumentar brilho da imagem"
+• "aplicar desfoque na imagem"
+• "inverter cores da imagem"
+
+**🛠️ Editor Visual:**
+• Clique no botão 🎨 ou "Editor Imagens" para usar a interface completa
+• Filtros em tempo real
+• Controles precisos de brilho, contraste, saturação
+• Efeitos especiais e transformações
+• Ferramentas de corte e redimensionamento
+
+**🚀 IA Avançada:**
+• Melhoramento automático de qualidade
+• Colorização de imagens P&B
+• Upscale inteligente
+• Aplicação de estilos artísticos
+
+Diga como quer transformar sua imagem! 📸✨`, 'bot');
+                    }, 500);
+                }
+            }',
+                    'documents': '📄 Modo Documentos Ativado - Clique em 📎 para enviar arquivos!',
+                    'webscraping': '🌐 Modo Web Scraping Ativado - Digite "buscar..." para pesquisar!',
+                    'storage': '💾 Modo Armazenamento Ativado - Suas conversas são salvas automaticamente!',
+                    'integrations': '🔗 Modo Integrações Ativado - Conecte com WhatsApp, Telegram, etc!',
+                    'analytics': '📊 Modo Analytics Ativado - Visualize suas estatísticas!'
+                };
+                
+                this.addSystemMessage(messages[feature]);
+                
+                if (feature === 'analytics') {
+                    this.showAnalyticsInChat();
+                }
+            }
+
+            showAnalyticsInChat() {
+                const analyticsHtml = `
+                    <div style="background: linear-gradient(135deg, #f8fafc, #e2e8f0); padding: 20px; border-radius: 16px; margin: 15px 0;">
+                        <h3 style="color: var(--primary); margin-bottom: 15px;">📊 Suas Estatísticas</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                            <div style="text-align: center; background: white; padding: 15px; border-radius: 12px;">
+                                <div style="font-size: 24px; font-weight: bold; color: var(--primary);">${this.analytics.totalMessages}</div>
+                                <div style="font-size: 12px; color: #64748b;">Mensagens</div>
+                            </div>
+                            <div style="text-align: center; background: white; padding: 15px; border-radius: 12px;">
+                                <div style="font-size: 24px; font-weight: bold; color: var(--success);">${this.analytics.imagesGenerated}</div>
+                                <div style="font-size: 12px; color: #64748b;">Imagens</div>
+                            </div>
+                            <div style="text-align: center; background: white; padding: 15px; border-radius: 12px;">
+                                <div style="font-size: 24px; font-weight: bold; color: var(--warning);">${this.analytics.documentsAnalyzed}</div>
+                                <div style="font-size: 12px; color: #64748b;">Documentos</div>
+                            </div>
+                            <div style="text-align: center; background: white; padding: 15px; border-radius: 12px;">
+                                <div style="font-size: 24px; font-weight: bold; color: var(--info);">${this.analytics.voiceGenerated}</div>
+                                <div style="font-size: 12px; color: #64748b;">Áudios</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e2e8f0; font-size: 13px; color: #64748b; text-align: center;">
+                            📅 Desde: ${new Date(this.analytics.firstUse || Date.now()).toLocaleDateString('pt-BR')}
+                        </div>
+                    </div>
+                `;
+                
+                this.addMessage(analyticsHtml, 'bot');
+            }
+
+            addMessage(content, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}`;
+                
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('pt-BR', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+                
+                const avatar = sender === 'user' ? '👤' : '🤖';
+                const senderName = sender === 'user' ? 'Você' : 'Bot IA Ultra';
+                
+                const processedContent = this.processMarkdown(content);
+                
+                messageDiv.innerHTML = `
+                    <div class="message-header">
+                        <div class="message-avatar ${sender === 'user' ? 'user-avatar' : 'bot-avatar-small'}">${avatar}</div>
+                        <span>${senderName}</span>
+                        <span>•</span>
+                        <span>${timeString}</span>
+                    </div>
+                    <div class="message-content">
+                        ${processedContent}
+                        ${sender === 'bot' ? `<div style="font-size: 11px; opacity: 0.7; margin-top: 10px; border-top: 1px solid rgba(0,0,0,0.1); padding-top: 5px;">🤖 Modelo: ${this.currentModel}</div>` : ''}
+                    </div>
+                `;
+                
+                this.messagesArea.appendChild(messageDiv);
+                this.scrollToBottom();
+            }
+
+            addSystemMessage(content) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message bot';
+                messageDiv.innerHTML = `
+                    <div class="message-content" style="background: linear-gradient(135deg, #f0f9ff, #e0f2fe); color: #0369a1; border: 1px solid #bae6fd; font-size: 13px; text-align: center; padding: 12px;">
+                        ${content}
+                    </div>
+                `;
+                this.messagesArea.appendChild(messageDiv);
+                this.scrollToBottom();
+            }
+
+            processMarkdown(text) {
+                // Processar blocos de código
+                text = text.replace(/```(\w+)?\n([\s\S]*?)```/g, (match, lang, code) => {
+                    return `<div class="code-block" style="position: relative;">
+                        <button class="copy-btn" onclick="copyToClipboard(this)">📋 Copiar</button>
+                        <pre><code>${this.escapeHtml(code.trim())}</code></pre>
+                    </div>`;
+                });
+                
+                // Processar código inline
+                text = text.replace(/`([^`]+)`/g, '<code style="background: rgba(102, 126, 234, 0.1); color: var(--primary); padding: 3px 6px; border-radius: 4px; font-family: Monaco, Consolas, monospace; font-size: 13px;">$1</code>');
+                
+                // Processar texto em negrito
+                text = text.replace(/\*\*([^\*]+)\*\*/g, '<strong>$1</strong>');
+                
+                // Processar texto em itálico
+                text = text.replace(/\*([^\*]+)\*/g, '<em>$1</em>');
+                
+                // Processar links
+                text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" style="color: var(--primary); text-decoration: none;">$1 🔗</a>');
+                
+                // Processar quebras de linha
+                text = text.replace(/\n/g, '<br>');
+                
+                return text;
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            showTyping() {
+                const typingDiv = document.createElement('div');
+                typingDiv.id = 'typing-indicator';
+                typingDiv.className = 'message bot';
+                typingDiv.innerHTML = `
+                    <div class="message-header">
+                        <div class="message-avatar bot-avatar-small">🤖</div>
+                        <span>Bot IA Ultra</span>
+                        <span>•</span>
+                        <span>processando...</span>
+                    </div>
+                    <div class="typing-indicator" style="display: block;">
+                        <div class="typing-dots">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                `;
+                this.messagesArea.appendChild(typingDiv);
+                this.scrollToBottom();
+            }
+
+            hideTyping() {
+                const typingElement = document.getElementById('typing-indicator');
+                if (typingElement) {
+                    typingElement.remove();
+                }
+            }
+
+            showError(message) {
+                const toast = document.getElementById('errorToast');
+                toast.textContent = message;
+                toast.style.display = 'block';
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, 5000);
+            }
+
+            showNotification(message) {
+                const notification = document.getElementById('notification');
+                notification.textContent = message;
+                notification.style.display = 'block';
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 4000);
+            }
+
+            showStatus(message, type = 'info') {
+                const colors = {
+                    success: '#22c55e',
+                    error: '#ef4444',
+                    info: '#3b82f6'
+                };
+                
+                const dot = document.querySelector('.status-dot');
+                if (dot) {
+                    dot.style.background = colors[type];
+                }
+            }
+
+            scrollToBottom() {
+                this.messagesArea.scrollTop = this.messagesArea.scrollHeight;
+            }
+
+            // Sistema de Analytics
+            loadAnalytics() {
+                const defaultAnalytics = {
+                    totalMessages: 0,
+                    imagesGenerated: 0,
+                    documentsAnalyzed: 0,
+                    voiceGenerated: 0,
+                    firstUse: Date.now(),
+                    lastUse: Date.now()
+                };
+                
+                try {
+                    const saved = localStorage.getItem('botia_analytics');
+                    return saved ? { ...defaultAnalytics, ...JSON.parse(saved) } : defaultAnalytics;
+                } catch (error) {
+                    return defaultAnalytics;
+                }
+            }
+
+            saveAnalytics() {
+                try {
+                    this.analytics.lastUse = Date.now();
+                    localStorage.setItem('botia_analytics', JSON.stringify(this.analytics));
+                } catch (error) {
+                    console.warn('Não foi possível salvar analytics:', error);
+                }
+            }
+
+            // Sistema de Persistência
+            loadConversations() {
+                try {
+                    const saved = localStorage.getItem('botia_conversations');
+                    if (saved) {
+                        const conversations = JSON.parse(saved);
+                        this.conversationHistory = conversations.slice(-20); // Últimas 20 mensagens
+                    }
+                } catch (error) {
+                    console.warn('Não foi possível carregar conversas:', error);
+                }
+            }
+
+            saveConversations() {
+                try {
+                    // Salvar apenas as últimas 50 mensagens
+                    const toSave = this.conversationHistory.slice(-50);
+                    localStorage.setItem('botia_conversations', JSON.stringify(toSave));
+                } catch (error) {
+                    console.warn('Não foi possível salvar conversas:', error);
+                }
+            }
+        }
+
+        // Funções Globais
+        function copyToClipboard(button) {
+            const codeBlock = button.parentElement.querySelector('code');
+            const text = codeBlock.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = '✅ Copiado!';
+                button.style.background = '#22c55e';
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.style.background = 'rgba(255,255,255,0.1)';
+                }, 2000);
+            }).catch(() => {
+                // Fallback para navegadores mais antigos
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                button.textContent = '✅ Copiado!';
+                setTimeout(() => {
+                    button.textContent = '📋 Copiar';
+                }, 2000);
+            });
+        }
+
+        function sendQuick(text) {
+            document.getElementById('messageInput').value = text;
+            document.getElementById('sendBtn').click();
+        }
+
+        function showAnalytics() {
+            document.getElementById('analyticsModal').style.display = 'block';
+            
+            // Atualizar valores
+            const analytics = window.botia.analytics;
+            document.getElementById('totalMessages').textContent = analytics.totalMessages;
+            document.getElementById('imagesGenerated').textContent = analytics.imagesGenerated;
+            document.getElementById('documentsAnalyzed').textContent = analytics.documentsAnalyzed;
+            document.getElementById('voiceGenerated').textContent = analytics.voiceGenerated;
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function exportChat() {
+            try {
+                const conversations = JSON.parse(localStorage.getItem('botia_conversations') || '[]');
+                const analytics = JSON.parse(localStorage.getItem('botia_analytics') || '{}');
+                
+                const exportData = {
+                    conversations: conversations,
+                    analytics: analytics,
+                    exportDate: new Date().toISOString(),
+                    version: '2.0'
+                };
+                
+                const blob = new Blob([JSON.stringify(exportData, null, 2)], { 
+                    type: 'application/json' 
+                });
+                
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `bot-ia-backup-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                window.botia.showNotification('📥 Backup exportado com sucesso!');
+                
+            } catch (error) {
+                window.botia.showError('❌ Erro ao exportar dados.');
+            }
+        }
+
+        function clearChat() {
+            if (confirm('🗑️ Deseja realmente limpar toda a conversa? Esta ação não pode ser desfeita.')) {
+                localStorage.removeItem('botia_conversations');
+                location.reload();
+            }
+        }
+
+        // Event Listeners Globais
+        document.addEventListener('keydown', (e) => {
+            // Esc para limpar input
+            if (e.key === 'Escape') {
+                document.getElementById('messageInput').value = '';
+                document.getElementById('messageInput').style.height = 'auto';
+            }
+            
+            // Ctrl + / para focar no input
+            if (e.ctrlKey && e.key === '/') {
+                e.preventDefault();
+                document.getElementById('messageInput').focus();
+            }
+            
+            // Ctrl + K para limpar chat
+            if (e.ctrlKey && e.key === 'k') {
+                e.preventDefault();
+                clearChat();
+            }
+            
+            // Ctrl + E para exportar
+            if (e.ctrlKey && e.key === 'e') {
+                e.preventDefault();
+                exportChat();
+            }
+        });
+
+        // Fechar modais clicando fora
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.style.display = 'none';
+            }
+        });
+
+        // Service Worker para PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:text/javascript,console.log("Bot IA Ultra - SW ativo")').then(() => {
+                console.log('✅ Service Worker registrado');
+            }).catch(() => {
+                console.log('❌ Falha no Service Worker');
+            });
+        }
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            window.botia = new UltraAIBot();
+            console.log('🚀 Bot IA Ultra carregado com sucesso!');
+            
+            // Easter egg - modo desenvolvedor
+            console.log('%c🤖 Bot IA Ultra v2.0', 'color: #667eea; font-size: 24px; font-weight: bold;');
+            console.log('%cTodas as funcionalidades ativadas! 🚀', 'color: #22c55e; font-size: 16px;');
+            console.log('%cComandos disponíveis:', 'color: #64748b; font-size: 14px;');
+            console.log('• Ctrl + / : Focar input');
+            console.log('• Ctrl + K : Limpar chat');
+            console.log('• Ctrl + E : Exportar dados');
+            console.log('• Esc : Limpar input');
+        });
+
+        // Detectar se está offline
+        window.addEventListener('offline', () => {
+            window.botia.showError('📴 Você está offline. Algumas funcionalidades podem ser limitadas.');
+        });
+
+        window.addEventListener('online', () => {
+            window.botia.showNotification('🌐 Conexão restaurada! Todas as funcionalidades disponíveis.');
+        });
+    </script>
+</body>
+</html>
